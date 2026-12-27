@@ -1,6 +1,6 @@
 public class TestM {
 
-    //trouve le max et l' indice dans un tableau de 1 dimension 
+    // Find the maximum value and its index in a one-dimensional array. 
     public static int getIndiceMax(double[] tab) {
         int indice = 0;
         double max = tab[0];
@@ -15,7 +15,7 @@ public class TestM {
         return indice;
     }
 
-    //trouve le min et l' indice dans un tableau de 1 dimension 
+    // Find the minimum nonzero value and its index in a one-dimensional array. 
     public static int getIndiceMin(double[] tab) {
         int indice = getIndiceMax(tab);        
         double min = tab[indice];
@@ -29,8 +29,8 @@ public class TestM {
         return indice;
     }
 
-    //cherche la chaine de nombre la plus longue dans un 
-    //tableau à 2 dimensions
+    // Find the longest string representation of a number in a 
+    // two-dimensional array.
     public static int getStringMax(double[][] tab) {
         int longueur = 0;
         String temp = ""; 
@@ -45,9 +45,9 @@ public class TestM {
         return longueur;
     }
 
-    //modif complete
-    // condition d' arrêt: lorsque les nombres de la dérnière ligne sont
-    // tous négatifs ou null.
+    // Revision complete.
+    // Stopping condition: the objective row contains only nonpositive values
+    // for maximization, or nonnegative values for minimization.
     public static boolean arret(double[][] tab, boolean maximize) {
         int compte = 0;
         
@@ -70,12 +70,12 @@ public class TestM {
         return true;
     }
 
-    //modif complete
-    // condition d' arrêt: lorsque la base qui doit entrer
-    // ne contient que des nombres négatifs ou null
-    // ------------à revoire------------------
-    // la colonne où on aura lieu l' intersection (besoin de l' indice) (ok)
-    //ne comporte que des nombres négatifs (ok)
+    // Revision complete.
+    // Stopping condition: the entering column
+    // contains only nonpositive constraint coefficients.
+    // ------------Needs review------------------
+    // Identify the pivot column (its index is required). (Done)
+    // Check whether it contains only nonpositive values. (Done)
     public static boolean arret2(double[][] tab,int indice) {
         int compte = 0;
 
@@ -87,9 +87,9 @@ public class TestM {
         return true;
     }
 
-    //modif complete
-    // recherche la ligne dont le rapport du colonne (indice) et la dernière 
-    // colonne respective est min
+    // Revision complete.
+    // Find the row with the smallest positive ratio of the last-column value 
+    // to the corresponding value in the specified column.
     public static int getMinLine(int indice, double[][] tab) {
         double min = tab[0][tab[0].length-1]/tab[0][indice];
         int indiceMin = 0;
@@ -113,7 +113,7 @@ public class TestM {
         return indiceMin;
     }
 
-    //le nombre de variables d' ecart et artificielles
+    // Count slack/surplus variables and artificial variables.
     public static int[] getNbrEetA(String[] comp) {
         int[] nbrEetA = new int[2];
         for(int i = 0; i<comp.length; i++) {
@@ -129,8 +129,8 @@ public class TestM {
         return nbrEetA;   
     }
 
-    //donne les variables d' ecart et variables artificielles 
-    // i.e tableau à 2 dimension de la forme standard des variables ecart et artifielles.
+    // Build the slack/surplus and artificial variable columns. 
+    // Return a two-dimensional array of their standard-form coefficients.
     public static double[][] getStandardEetA(String[] comp) {
         int[] nbrEetA = getNbrEetA(comp);
         double[][] table = new double[comp.length][nbrEetA[0]+nbrEetA[1]];
@@ -156,9 +156,9 @@ public class TestM {
         return table;
     }
 
-    //construction des bases.
-    //1 si la variable est base
-    //0 sinon
+    // Construct the initial basis.
+    // Store the one-based constraint row index for each basic variable;
+    // store 0 for nonbasic variables.
     public static double[] constructBase(int[] nbrEetA, double[][] EtA, int varHorsBase) {
         double[] tab = new double[nbrEetA[0] + nbrEetA[1] + varHorsBase + 1];
         boolean exist = false;
@@ -180,7 +180,7 @@ public class TestM {
         return tab;
     }
 
-    //modifier la base lors des entrées et sortie
+    // Update the basis when variables enter and leave.
     public static void modifierBase(double[] base,int entree, int sortie) {
 
         for(int i = 0; i < base.length; i++) {
@@ -193,7 +193,7 @@ public class TestM {
              
     }
 
-    //fin des variables artificiels dans la base
+    // Remove artificial variable columns once they have left the basis.
     public static double[][] endArtificiel(double[][] tab, int[] nbrEetA) {
         int indice = tab[0].length - nbrEetA[1] - 1;
         
@@ -230,11 +230,11 @@ public class TestM {
         
     }
 
-    //modif complete
-    // l' algorithme de simplexe
-    // --------------à revoir----------------
-    // _les bases qu' on a utilisé
-    // _addition des contraintes '>=' et '='
+    // Revision complete.
+    // The simplex algorithm.
+    // --------------Needs review----------------
+    // _Track the basis variables used.
+    // _Add support for '>=' and '=' constraints.
     public static void solve(double[][] tabStandard,boolean maximize,String[] comp) {
         //int p = 0;
         int[] nbrEetA = getNbrEetA(comp);
@@ -282,12 +282,12 @@ public class TestM {
         
     }
 
-    // obtenir la forme standard de l' equation objective.
-    //nbrEetA[0] : nbr de variable d' ecart.
-    //nbrEetA[1] : nbr de variable artificielles.
-    //l' avant avant dernière ligne represente les constantes dans l' expression de M.
-    //l' avant dernière ligne represente les coefficient de M.
-    //la dernière ligne represente les bases entrées.
+    // Build the standard-form tableau for the objective and constraints.
+    // nbrEetA[0]: number of slack/surplus variables.
+    // nbrEetA[1]: number of artificial variables.
+    // The third-to-last row contains the constant terms in the expression involving M.
+    // The second-to-last row contains the coefficients of M.
+    // The last row records the current basis.
     public static double[][] getFormeStandard(double[] varBasic, double[][] constraintsLeft, double[] constraintsRight, String[] comp, boolean maximize) {
         int[] nbrEetA = getNbrEetA(comp);
         double[][] tableau = new double[constraintsRight.length +  3][nbrEetA[0] + nbrEetA[1] + varBasic.length + 1];
@@ -306,7 +306,7 @@ public class TestM {
             tableau[i][tableau[i].length-1] = constraintsRight[i];
         }
 
-        if(nbrEetA[1] > 0) { //s' il y a des variables artificielles
+        if(nbrEetA[1] > 0) { // If there are artificial variables.
             for(int i = 0; i < indice + nbrEetA[0] + 1; i++) {
                 int val = i == (indice + nbrEetA[0]) ? tableau[0].length - 1 : i;
                 for(int h = 0; h < nbrEetA[1]; h++)
@@ -329,13 +329,13 @@ public class TestM {
         return tableau;
     }
 
-    //modif complete
-    // affiche du tableau
-    //les bases se trouvent sur la dérnière ligne :
-    //les colonnes correspondent à x1,..xn et le nombre à la ligne (et dérnière colonne)
+    // Revision complete.
+    // Display the tableau.
+    // The last row records the basis:
+    // columns correspond to variables; each nonzero entry identifies a basic variable's row.
     //
-    // --------------à revoir----------------
-    // afficher les bases (x1,x2,...,S1,...) (ok)
+    // --------------Needs review----------------
+    // Display the basis variables (x1, x2, ..., S1, ...). (Done)
     public static String displayTab(double[][] tabNbr) {
 
         String tab = "";
